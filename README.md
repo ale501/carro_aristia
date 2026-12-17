@@ -19,9 +19,10 @@ Prototipo robótico móvil 4WD / orugas orientado a la **aireación y remoción 
 
 | Capa | Estado Actual (**v1 — Teleoperado**) | Arquitectura Objetivo (**v2 — Autónomo / Industrial**) |
 |---|---|---|
-| **Controlador** | Arduino Mega 2560 | Arquitectura híbrida (Raspberry Pi 5 + MCU tiempo real / STM32 o Opta) |
-| **Locomoción** | 4× motores con drivers `ZS-X11H` (tracción diferencial tipo tanque) | 4WD con encoders y control en lazo cerrado (odometría diferencial) |
-| **Comunicación** | Bluetooth clásico `HC-05` (`Serial1`, 9600 bps) + app móvil/tablet | WiFi / MQTT + telemetría en tiempo real hacia dashboard |
+| **Controlador** | Arduino Mega 2560 | Migración a **ESP32 (WiFi 2.4 GHz)** / híbrido (ESP32 + Mega o RPi) |
+| **Locomoción** | 4× motores con drivers `ZS-X11H` (tracción diferencial tipo tanque) | 4WD con encoders, rampa suave y control autónomo de rutas |
+| **Comunicación** | Bluetooth clásico `HC-05` (`Serial1`, 9600 bps) + app móvil/tablet | **WiFi 2.4 GHz** (HTTP / MQTT / WebSocket) conectado a `ariztia-iot-core` |
+| **Operación** | Teleoperación manual por tablet/PC | **Automatización autónoma** (rutinas programadas, evasión y sensores) + respaldo manual |
 | **Implementos** | Chasis modular (`dryblox`), orugas, vertedera frontal y brazo retráctil | Rodillo/vertedera motorizada + dispensador y sensores ambientales |
 | **Seguridad** | Freno por pérdida de enlace (`STATE` en pin 40) + paro `X`/`P` | Parada de emergencia física (E-Stop), watchdog hardware y gabinete IP65+ |
 
@@ -109,13 +110,17 @@ Todas las piezas listas para laminar están en [`hardware/stl/`](hardware/stl):
 
 ---
 
-## 🛠️ Roadmap de Mejoras Detectadas
+## 🛠️ Roadmap de Mejoras y Próxima Evolución (ESP32 + Automatización)
 
-1. **Firmware (`Drybot_v8.ino`):**
+1. **Firmware actual (`Drybot_v8.ino`):**
    * Unificar la frecuencia PWM en el **Timer 1** (pin `11`) además de Timers 3 y 4.
    * Reemplazar `delay()` bloqueantes (cambio de sentido y bocina) por temporizadores no bloqueantes con `millis()`.
    * Reincorporar rampa suave de aceleración y factor de calibración individual por rueda (`ajuste[4]`).
    * Añadir timeout de seguridad / watchdog AVR (`<avr/wdt.h>`) y uso visual de `ledPin` (`A5`).
-2. **Hardware y Seguridad:**
+2. **Migración a ESP32 con WiFi 2.4 GHz (próxima etapa):**
+   * Instalar un **ESP32** para reemplazar o puentear el `HC-05` y habilitar conectividad **WiFi 2.4 GHz** (mejor alcance y penetración en galpones que Bluetooth clásico o 5 GHz).
+   * Permitir comunicación bidireccional (comandos remotos + telemetría de estado/batería/sensores) integrada con el ecosistema [`ariztia-iot-core`](https://github.com/ale501/ariztia-iot-core).
+   * **Automatización del robot:** incorporar sensores de evasión de obstáculos (ultrasónicos/ToF + bumper), encoders/odometría y una máquina de estados autónoma (`PATRULLA`, `EVASION`, `MANUAL`, `EMERGENCIA`) para que opere solo en rutas definidas sin depender de manejo manual constante.
+3. **Hardware y Seguridad:**
    * Sustituir la doble alimentación manual (*power bank* + batería principal) por un regulador **DC-DC 12V→5V** con **resistencias pull-down** en `PWM`/`BRAKE` para arranque seguro.
    * Incorporar **E-Stop físico** en la línea de potencia, gabinete sellado (**IP54/IP65+**) y baterías **LiFePO4** para operación prolongada en cama húmeda.

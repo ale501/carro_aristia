@@ -25,7 +25,17 @@ Resumen consolidado de los documentos técnicos del proyecto (**ChickenClean / D
 * **Teleoperación:** Bluetooth `HC-05` (`Serial1`, 9600 bps) con detección de desconexión vía pin `STATE`.
 * **Chasis e implementos:** piezas impresas en 3D (`dryblox`, chasis segmentado, vertedera frontal y brazo retráctil).
 
-### 2.2 Arquitectura Híbrida Propuesta para Fase Autónoma (v2)
+### 2.2 Próxima Mejora Planificada: Integración ESP32 (WiFi 2.4 GHz) y Automatización
+
+Como evolución directa del prototipo v1, se planifica incorporar un módulo **ESP32** para dotar al robot de conectividad **WiFi 2.4 GHz** y capacidad de **operación autónoma**:
+
+* **Conectividad 2.4 GHz:** reemplaza la limitación de alcance del Bluetooth clásico (`HC-05`) por WiFi 2.4 GHz (mayor alcance y penetración entre estructuras metálicas del galpón), habilitando comunicación continua vía HTTP/MQTT/WebSockets con el servidor de monitoreo (`ariztia-iot-core`).
+* **Automatización de recorridos:** transición desde control manual por tablet hacia rutinas autónomas basadas en sensores de distancia/obstáculos, encoders de rueda y máquina de estados (`PATRULLA_AUTONOMA`, `EVASION`, `TELEOPERADO`, `PARO_EMERGENCIA`), manteniendo prioridad absoluta del paro manual y fail-safe local ante pérdida de señal WiFi.
+* **Arquitectura de transición recomendada:**
+  1. *Fase intermedia (ESP32 puente):* conectar el ESP32 por UART (`Serial1`, con adaptador de nivel 5 V ↔ 3,3 V) al Arduino Mega para mantener el cableado actual de los 4 `ZS-X11H`.
+  2. *Fase integrada (ESP32 principal):* migrar el control completo al ESP32 verificando compatibilidad lógica de `3,3 V` con los drivers `ZS-X11H` y evitando pines *strapping* o solo-entrada del ESP32 para señales de motor.
+
+### 2.3 Arquitectura Híbrida Propuesta para Fase Autónoma Avanzada (v2+)
 Definida en los informes técnicos de diseño del proyecto:
 
 | Subsistema | Componente de diseño preliminar | Propósito |
