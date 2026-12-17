@@ -1,0 +1,18 @@
+# Temporales / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+*.tmp
+*.bak
+
+# Compilados Arduino / PlatformIO
+*.hex
+*.elf
+*.bin
+.pio/
+build/
+
+# Archivos pesados de impresión o respaldo local
+*.gcode
+*.tar
+*.zip
